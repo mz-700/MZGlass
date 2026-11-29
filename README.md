@@ -64,7 +64,7 @@ Java library API
 ----------------
 
 MZGlass can also be used in-process through `org.tbc.glass.api`. The Maven
-coordinates for the development version are `org.tbc:MZGlass:1.4.1-SNAPSHOT`;
+coordinates for the development version are `org.tbc:MZGlass:1.4.2-SNAPSHOT`;
 install it locally with `mvn install`. The Java module name is `org.tbc.glass`.
 The executable JAR and the existing command-line options remain available.
 
@@ -99,6 +99,12 @@ source's directory first, followed by the configured include paths in order.
 `INCBIN` uses raw binary inputs from the fallback provider, not source-text
 overrides. A custom `SourceProvider` can supply source and binary inputs from
 another store.
+
+Use `AssemblyService.assembleWithSymbols` when the consumer also needs the
+resolved integer symbols from the assembly that produced the object bytes.
+`AssemblyResult.symbols()` maps qualified names to values using the same
+scope rules as the CLI symbol file. It is empty after a failed assembly
+and for calls that omit symbol capture.
 
 Each service call creates a fresh assembly session. Include-once state is shared
 by nested includes within that session and is discarded between calls. Ordinary

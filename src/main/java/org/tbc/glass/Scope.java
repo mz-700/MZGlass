@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.Map.Entry;
+import java.util.function.BiConsumer;
 
 import org.tbc.glass.expressions.Context;
 import org.tbc.glass.expressions.ContextLiteral;
@@ -143,32 +144,37 @@ public class Scope implements Context {
 
 	public String serializeSymbols(String namePrefix, SingleLinkedList<Scope> breadcrumbs) {
 		StringBuilder builder = new StringBuilder();
+		visitIntegerSymbols(namePrefix, breadcrumbs, (name, value) ->
+				builder.append(name).append(": equ ").append(value.getHexValue()).append("\n"));
+		return builder.toString();
+	}
+
+	/** Qualified names and resolved integer values, using the symbol-file scope rules. */
+	public Map<String, Integer> integerSymbols() {
+		Map<String, Integer> values = new HashMap<>();
+		visitIntegerSymbols("", new SingleLinkedList<>(this, null),
+				(name, expression) -> values.put(name, expression.getInteger()));
+		return Map.copyOf(values);
+	}
+
+	private void visitIntegerSymbols(String namePrefix, SingleLinkedList<Scope> breadcrumbs,
+			BiConsumer<String, Expression> visit) {
 		TreeMap<String, Expression> sortedMap = new TreeMap<>(symbols);
 		for (Map.Entry<String, Expression> entry : sortedMap.entrySet()) {
 			String name = namePrefix + entry.getKey();
 			Expression value = entry.getValue();
-			if (value.is(Type.INTEGER)) {
-				try {
-					builder.append( name )
-                           .append( ": equ " )
-                           .append( value.getHexValue() )
-                           .append( "\n" );
-				} catch (EvaluationException e) {
-					// ignore
-				}
-			}
-			if (value.is(Type.CONTEXT)) {
-				try {
+			try {
+				if (value.is(Type.INTEGER)) visit.accept(name, value);
+				if (value.is(Type.CONTEXT)) {
 					Scope context = (Scope)value.getContext();
 					if (!breadcrumbs.contains(context)) {
-						builder.append(context.serializeSymbols(name + ".", new SingleLinkedList<>( context, breadcrumbs ) ) );
+						context.visitIntegerSymbols(name + ".", new SingleLinkedList<>(context, breadcrumbs), visit);
 					}
-				} catch (EvaluationException e) {
-					// ignore
 				}
+			} catch (EvaluationException e) {
+				// Skip unavailable values, such as unexpanded macro parameters.
 			}
 		}
-		return builder.toString();
 	}
 
 	public String toString() {

@@ -16,6 +16,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.tbc.glass.AssemblyException;
+import org.tbc.glass.Assembler;
 import org.tbc.glass.SourceBuilder;
 import org.tbc.glass.SourceFile;
 import org.tbc.glass.SourceProvider;
@@ -27,6 +28,25 @@ class AssemblyServiceTest {
     private AssemblyRequest request(String source) {
         Path path = directory.resolve("main.asm");
         return new AssemblyRequest(path, List.of(), Map.of(path, source));
+    }
+
+    @Test void symbolSnapshotsComeFromTheSuccessfulAssemblyInEitherErrorMode() {
+        var source = request(" org $1200\nentry: ld hl,.target\n.target: ret\nalias: equ externalAddress\nexternalAddress: equ $3456\n");
+        for (var mode : AssemblyService.ErrorMode.values()) {
+            var result = service.assembleWithSymbols(source, SourceProvider.fileSystem(), Assembler.OutputType.BIN, 0, mode);
+            assertTrue(result.succeeded(), result.diagnostics().toString());
+            assertArrayEquals(new byte[] {0x21, 0x03, 0x12, (byte) 0xc9}, result.objectCode());
+            assertEquals(0x1200, result.symbols().get("entry"));
+            assertEquals(0x1203, result.symbols().get("entry.target"));
+            assertEquals(0x3456, result.symbols().get("alias"));
+            assertThrows(UnsupportedOperationException.class, () -> result.symbols().clear());
+
+            var failed = service.assembleWithSymbols(request("entry: ld hl,missing\n"),
+                    SourceProvider.fileSystem(), Assembler.OutputType.BIN, 0, mode);
+            assertFalse(failed.succeeded());
+            assertTrue(failed.symbols().isEmpty());
+        }
+        assertTrue(service.assemble(source).symbols().isEmpty());
     }
 
     @Test void assemblesUnsavedEntryAndNestedIncludesWithoutWritingFiles() {
