@@ -8,7 +8,7 @@ import org.tbc.glass.expressions.IntegerLiteral;
 public final class ConsoleStringOutput extends InstructionFactory {
     @Override
     public InstructionObject createObject(Scope context, Expression arguments) {
-        if (arguments != null) throw new ArgumentException("Follow C_SOUT with DB data terminated by $0D.");
+        if (arguments != null) throw new ArgumentException("Follow _SO with DB data terminated by $0D.");
         return new Output(context);
     }
 

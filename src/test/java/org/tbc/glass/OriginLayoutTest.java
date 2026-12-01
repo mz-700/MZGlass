@@ -257,7 +257,7 @@ class OriginLayoutTest extends TestBase {
     @Test void cliConsoleFlagUpdatesOutputAndListingWithEitherErrorMode() throws Exception {
         Path main = directory.resolve("console.asm"), output = directory.resolve("console.bin");
         Path listing = directory.resolve("console.lst");
-        Files.writeString(main, " ORG $1200\n C_RIN A\n C_SOUT\n DB \"A\",$0D,$AA\n RET\n");
+        Files.writeString(main, " ORG $1200\n _RI A\n _SO\n DB \"A\",$0D,$AA\n RET\n");
         for (boolean allErrors : List.of(false, true)) {
             var arguments = new java.util.ArrayList<>(List.of("--ignore-console-instructions",
                     "-L", listing.toString(), main.toString(), output.toString()));

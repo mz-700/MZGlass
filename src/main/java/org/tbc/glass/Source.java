@@ -388,7 +388,7 @@ public class Source {
 
 		void finishConsoleString() {
 			if (consoleString == null) return;
-			var error = new AssemblyException("C_SOUT requires inline data terminated by $0D before the next instruction or output gap.");
+			var error = new AssemblyException("_SO requires inline data terminated by $0D before the next instruction or output gap.");
 			error.addContext(consoleString.getSourceSpan());
 			consoleString = null;
 			if (errors == null) throw error;

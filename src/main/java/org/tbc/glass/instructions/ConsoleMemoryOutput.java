@@ -7,7 +7,7 @@ import org.tbc.glass.expressions.Sequence;
 
 import java.util.List;
 
-/** Dumps bytes at an address held in a register using the C_ROUT selector table. */
+/** Dumps bytes at an address held in a register using the _RO selector table. */
 public final class ConsoleMemoryOutput extends InstructionFactory {
     private static final List<String> REGISTERS = List.of("BC", "DE", "HL", "IX", "IY", "BC'", "DE'", "HL'", "SP", "PC");
 
@@ -43,9 +43,9 @@ public final class ConsoleMemoryOutput extends InstructionFactory {
             int bytes = length.getInteger();
             if (bytes < 0 || bytes > 255) {
                 String mnemonic = switch (opcode) {
-                    case 0x01 -> "C_MOUT";
-                    case 0x04 -> "C_MIN";
-                    case 0x05 -> "C_SIN";
+                    case 0x01 -> "_MO";
+                    case 0x04 -> "_MI";
+                    case 0x05 -> "_SI";
                     default -> throw new IllegalStateException("Unsupported console memory opcode: " + opcode);
                 };
                 throw new ArgumentException(mnemonic + " length must be between 0 and 255.");
