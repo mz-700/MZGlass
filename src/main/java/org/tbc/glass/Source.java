@@ -349,12 +349,20 @@ public class Source {
 					if (ignoreConsoleInstructions && object.length > 0)
 						object = replaceConsoleBytes(line, object);
 					if(metadata && object.length>0) emissions.add(new Emission(bytes.size(),object.length,
-							line.getScope().getAddress().getInteger(),Emission.Kind.DATA,line.getSourceSpan().toRange()));
+							line.getScope().getAddress().getInteger(),emissionKind(line),line.getSourceSpan().toRange()));
 				}
 				bytes.write(object, 0, object.length);
 				address += object.length;
 				anchored |= object.length != 0;
 			}
+		}
+
+		private Emission.Kind emissionKind(Line line) {
+			for (Scope scope = line.getScope(); scope != null; scope = scope.getParent()) {
+				if (scope instanceof GlobalScope global && global.isCpuInstruction(line.getInstruction()))
+					return Emission.Kind.INSTRUCTION;
+			}
+			return Emission.Kind.DATA;
 		}
 
 		private byte[] replaceConsoleBytes(Line line, byte[] object) {

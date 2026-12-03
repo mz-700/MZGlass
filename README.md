@@ -960,7 +960,8 @@ three-argument request and command-line assembler retain their existing behavior
 The IDE policy is per request/parser; it does not change global assembler state.
 
 `AssemblyResult.emissions()` describes raw payload offsets/lengths, logical
-addresses, source ranges and `DATA` versus `ORIGIN_PADDING`. Offsets exclude any
+addresses, source ranges and an emission kind (`INSTRUCTION`, `DATA`, or
+`ORIGIN_PADDING`). Offsets exclude any
 MZF header even when the returned object uses that container. Metadata is produced
 by the same output traversal as the bytes and retains mappings through PHASE,
 conditionals, included/macro-expanded lines and reserved sections. Virtual DS

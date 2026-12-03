@@ -1,5 +1,8 @@
 package org.tbc.glass;
 
+import java.util.Collections;
+import java.util.IdentityHashMap;
+
 import org.tbc.glass.expressions.Expression;
 import org.tbc.glass.expressions.Instruction;
 import org.tbc.glass.expressions.IntegerLiteral;
@@ -8,91 +11,93 @@ import org.tbc.glass.instructions.Error;
 
 public class GlobalScope extends Scope {
 
+	private final java.util.Set<InstructionFactory> cpuInstructions = Collections.newSetFromMap(new IdentityHashMap<>());
+
 	public GlobalScope() {
 		super();
 		setAddress(IntegerLiteral.ZERO);
 
-		addBuiltInSymbol("adc", new Instruction(new Adc(), new Scope(this)));
-		addBuiltInSymbol("add", new Instruction(new Add(), new Scope(this)));
-		addBuiltInSymbol("and", new Instruction(new And(), new Scope(this)));
-		addBuiltInSymbol("bit", new Instruction(new Bit(), new Scope(this)));
-		addBuiltInSymbol("_mi", new Instruction(new ConsoleMemoryInput(), new Scope(this)));
-		addBuiltInSymbol("_mo", new Instruction(new ConsoleMemoryOutput(), new Scope(this)));
-		addBuiltInSymbol("_ri", new Instruction(new ConsoleRegisterInput(), new Scope(this)));
-		addBuiltInSymbol("_ro", new Instruction(new ConsoleRegisterOutput(), new Scope(this)));
-		addBuiltInSymbol("_si", new Instruction(new ConsoleStringInput(), new Scope(this)));
-		addBuiltInSymbol("_so", new Instruction(new ConsoleStringOutput(), new Scope(this)));
-		addBuiltInSymbol("call", new Instruction(new Call(), new Scope(this)));
-		addBuiltInSymbol("ccf", new Instruction(new Ccf(), new Scope(this)));
-		addBuiltInSymbol("cp", new Instruction(new Cp(), new Scope(this)));
-		addBuiltInSymbol("cpd", new Instruction(new Cpd(), new Scope(this)));
-		addBuiltInSymbol("cpdr", new Instruction(new Cpdr(), new Scope(this)));
-		addBuiltInSymbol("cpi", new Instruction(new Cpi(), new Scope(this)));
-		addBuiltInSymbol("cpir", new Instruction(new Cpir(), new Scope(this)));
-		addBuiltInSymbol("cpl", new Instruction(new Cpl(), new Scope(this)));
-		addBuiltInSymbol("daa", new Instruction(new Daa(), new Scope(this)));
+		addCpuInstruction("adc", new Adc());
+		addCpuInstruction("add", new Add());
+		addCpuInstruction("and", new And());
+		addCpuInstruction("bit", new Bit());
+		addCpuInstruction("_mi", new ConsoleMemoryInput());
+		addCpuInstruction("_mo", new ConsoleMemoryOutput());
+		addCpuInstruction("_ri", new ConsoleRegisterInput());
+		addCpuInstruction("_ro", new ConsoleRegisterOutput());
+		addCpuInstruction("_si", new ConsoleStringInput());
+		addCpuInstruction("_so", new ConsoleStringOutput());
+		addCpuInstruction("call", new Call());
+		addCpuInstruction("ccf", new Ccf());
+		addCpuInstruction("cp", new Cp());
+		addCpuInstruction("cpd", new Cpd());
+		addCpuInstruction("cpdr", new Cpdr());
+		addCpuInstruction("cpi", new Cpi());
+		addCpuInstruction("cpir", new Cpir());
+		addCpuInstruction("cpl", new Cpl());
+		addCpuInstruction("daa", new Daa());
 		addBuiltInSymbol("db", new Instruction(new Db(), new Scope(this)));
 		addBuiltInSymbol("dd", new Instruction(new Dd(), new Scope(this)));
-		addBuiltInSymbol("dec", new Instruction(new Dec(), new Scope(this)));
-		addBuiltInSymbol("di", new Instruction(new Di(), new Scope(this)));
-		addBuiltInSymbol("djnz", new Instruction(new Djnz(), new Scope(this)));
+		addCpuInstruction("dec", new Dec());
+		addCpuInstruction("di", new Di());
+		addCpuInstruction("djnz", new Djnz());
 		addBuiltInSymbol("ds", new Instruction(new Ds(), new Scope(this)));
 		addBuiltInSymbol("dw", new Instruction(new Dw(), new Scope(this)));
-		addBuiltInSymbol("ei", new Instruction(new Ei(), new Scope(this)));
-		addBuiltInSymbol("ex", new Instruction(new Ex(), new Scope(this)));
-		addBuiltInSymbol("exx", new Instruction(new Exx(), new Scope(this)));
-		addBuiltInSymbol("halt", new Instruction(new Halt(), new Scope(this)));
-		addBuiltInSymbol("im", new Instruction(new Im(), new Scope(this)));
-		addBuiltInSymbol("in", new Instruction(new In(), new Scope(this)));
-		addBuiltInSymbol("inc", new Instruction(new Inc(), new Scope(this)));
-		addBuiltInSymbol("ind", new Instruction(new Ind(), new Scope(this)));
-		addBuiltInSymbol("indr", new Instruction(new Indr(), new Scope(this)));
-		addBuiltInSymbol("ini", new Instruction(new Ini(), new Scope(this)));
-		addBuiltInSymbol("inir", new Instruction(new Inir(), new Scope(this)));
-		addBuiltInSymbol("jp", new Instruction(new Jp(), new Scope(this)));
-		addBuiltInSymbol("jr", new Instruction(new Jr(), new Scope(this)));
-		addBuiltInSymbol("ld", new Instruction(new Ld(), new Scope(this)));
-		addBuiltInSymbol("ldd", new Instruction(new Ldd(), new Scope(this)));
-		addBuiltInSymbol("lddr", new Instruction(new Lddr(), new Scope(this)));
-		addBuiltInSymbol("ldi", new Instruction(new Ldi(), new Scope(this)));
-		addBuiltInSymbol("ldir", new Instruction(new Ldir(), new Scope(this)));
-		addBuiltInSymbol("mulub", new Instruction(new Mulub(), new Scope(this)));
-		addBuiltInSymbol("muluw", new Instruction(new Muluw(), new Scope(this)));
+		addCpuInstruction("ei", new Ei());
+		addCpuInstruction("ex", new Ex());
+		addCpuInstruction("exx", new Exx());
+		addCpuInstruction("halt", new Halt());
+		addCpuInstruction("im", new Im());
+		addCpuInstruction("in", new In());
+		addCpuInstruction("inc", new Inc());
+		addCpuInstruction("ind", new Ind());
+		addCpuInstruction("indr", new Indr());
+		addCpuInstruction("ini", new Ini());
+		addCpuInstruction("inir", new Inir());
+		addCpuInstruction("jp", new Jp());
+		addCpuInstruction("jr", new Jr());
+		addCpuInstruction("ld", new Ld());
+		addCpuInstruction("ldd", new Ldd());
+		addCpuInstruction("lddr", new Lddr());
+		addCpuInstruction("ldi", new Ldi());
+		addCpuInstruction("ldir", new Ldir());
+		addCpuInstruction("mulub", new Mulub());
+		addCpuInstruction("muluw", new Muluw());
 		addBuiltInSymbol("mz_asc", new Instruction(new MzAsc(), new Scope(this)));
 		addBuiltInSymbol("mz_disp", new Instruction(new MzDisp(), new Scope(this)));
-		addBuiltInSymbol("neg", new Instruction(new Neg(), new Scope(this)));
-		addBuiltInSymbol("nop", new Instruction(new Nop(), new Scope(this)));
-		addBuiltInSymbol("or", new Instruction(new Or(), new Scope(this)));
-		addBuiltInSymbol("otdr", new Instruction(new Otdr(), new Scope(this)));
-		addBuiltInSymbol("otir", new Instruction(new Otir(), new Scope(this)));
-		addBuiltInSymbol("out", new Instruction(new Out(), new Scope(this)));
-		addBuiltInSymbol("outi", new Instruction(new Outi(), new Scope(this)));
-		addBuiltInSymbol("outd", new Instruction(new Outd(), new Scope(this)));
-		addBuiltInSymbol("pop", new Instruction(new Pop(), new Scope(this)));
-		addBuiltInSymbol("push", new Instruction(new Push(), new Scope(this)));
-		addBuiltInSymbol("res", new Instruction(new Res(), new Scope(this)));
-		addBuiltInSymbol("ret", new Instruction(new Ret(), new Scope(this)));
-		addBuiltInSymbol("reti", new Instruction(new Reti(), new Scope(this)));
-		addBuiltInSymbol("retn", new Instruction(new Retn(), new Scope(this)));
-		addBuiltInSymbol("rl", new Instruction(new Rl(), new Scope(this)));
-		addBuiltInSymbol("rla", new Instruction(new Rla(), new Scope(this)));
-		addBuiltInSymbol("rlc", new Instruction(new Rlc(), new Scope(this)));
-		addBuiltInSymbol("rlca", new Instruction(new Rlca(), new Scope(this)));
-		addBuiltInSymbol("rld", new Instruction(new Rld(), new Scope(this)));
-		addBuiltInSymbol("rr", new Instruction(new Rr(), new Scope(this)));
-		addBuiltInSymbol("rra", new Instruction(new Rra(), new Scope(this)));
-		addBuiltInSymbol("rrc", new Instruction(new Rrc(), new Scope(this)));
-		addBuiltInSymbol("rrca", new Instruction(new Rrca(), new Scope(this)));
-		addBuiltInSymbol("rrd", new Instruction(new Rrd(), new Scope(this)));
-		addBuiltInSymbol("rst", new Instruction(new Rst(), new Scope(this)));
-		addBuiltInSymbol("sbc", new Instruction(new Sbc(), new Scope(this)));
-		addBuiltInSymbol("scf", new Instruction(new Scf(), new Scope(this)));
-		addBuiltInSymbol("set", new Instruction(new Set(), new Scope(this)));
-		addBuiltInSymbol("sla", new Instruction(new Sla(), new Scope(this)));
-		addBuiltInSymbol("sra", new Instruction(new Sra(), new Scope(this)));
-		addBuiltInSymbol("srl", new Instruction(new Srl(), new Scope(this)));
-		addBuiltInSymbol("sub", new Instruction(new Sub(), new Scope(this)));
-		addBuiltInSymbol("xor", new Instruction(new Xor(), new Scope(this)));
+		addCpuInstruction("neg", new Neg());
+		addCpuInstruction("nop", new Nop());
+		addCpuInstruction("or", new Or());
+		addCpuInstruction("otdr", new Otdr());
+		addCpuInstruction("otir", new Otir());
+		addCpuInstruction("out", new Out());
+		addCpuInstruction("outi", new Outi());
+		addCpuInstruction("outd", new Outd());
+		addCpuInstruction("pop", new Pop());
+		addCpuInstruction("push", new Push());
+		addCpuInstruction("res", new Res());
+		addCpuInstruction("ret", new Ret());
+		addCpuInstruction("reti", new Reti());
+		addCpuInstruction("retn", new Retn());
+		addCpuInstruction("rl", new Rl());
+		addCpuInstruction("rla", new Rla());
+		addCpuInstruction("rlc", new Rlc());
+		addCpuInstruction("rlca", new Rlca());
+		addCpuInstruction("rld", new Rld());
+		addCpuInstruction("rr", new Rr());
+		addCpuInstruction("rra", new Rra());
+		addCpuInstruction("rrc", new Rrc());
+		addCpuInstruction("rrca", new Rrca());
+		addCpuInstruction("rrd", new Rrd());
+		addCpuInstruction("rst", new Rst());
+		addCpuInstruction("sbc", new Sbc());
+		addCpuInstruction("scf", new Scf());
+		addCpuInstruction("set", new Set());
+		addCpuInstruction("sla", new Sla());
+		addCpuInstruction("sra", new Sra());
+		addCpuInstruction("srl", new Srl());
+		addCpuInstruction("sub", new Sub());
+		addCpuInstruction("xor", new Xor());
 
 		addBuiltInSymbol("equ", new Instruction(new Equ(), new Scope(this)));
 		addBuiltInSymbol("org", new Instruction(new Org(), new Scope(this)));
@@ -117,6 +122,15 @@ public class GlobalScope extends Scope {
 		addBuiltInSymbol("else", new Instruction(new Else(), new Scope(this)));
 		addBuiltInSymbol("error", new Instruction(new Error(), new Scope(this)));
 		addBuiltInSymbol("warning", new Instruction(new Warning(), new Scope(this)));
+	}
+
+	private void addCpuInstruction(String mnemonic, InstructionFactory instruction) {
+		cpuInstructions.add(instruction);
+		addBuiltInSymbol(mnemonic, new Instruction(instruction, new Scope(this)));
+	}
+
+	boolean isCpuInstruction(InstructionFactory instruction) {
+		return cpuInstructions.contains(instruction);
 	}
 
 	private void addBuiltInSymbol(String symbol, Expression value) {

@@ -46,10 +46,17 @@ class IdeAssemblyTest {
         var result=assemble(" org $E700\nROM: ds $102,$FF\n section ROM\n org $E800\n phase $3000\n nop\n dephase\n ends\n",true);
         assertTrue(result.succeeded(),result.diagnostics().toString());
         assertEquals(Emission.Kind.ORIGIN_PADDING,result.emissions().getFirst().kind());
+        assertEquals(Emission.Kind.INSTRUCTION,result.emissions().get(1).kind());
         assertEquals(0x100,result.emissions().get(1).offset()); assertEquals(0x3000,result.emissions().get(1).logicalAddress());
         assertEquals(Emission.Kind.DATA,result.emissions().getLast().kind());
         var virtual=assemble(" org $1200\n ds virtual 8\n db 7\n",true);
         assertTrue(virtual.succeeded(),virtual.diagnostics().toString()); assertEquals(1,virtual.objectCode().length); assertEquals(1,virtual.emissions().size());
+    }
+    @Test void emissionsDistinguishInstructionsFromIdenticalDataAndUnselectedCode() {
+        var result = assemble(" org $1200\n db 0\n ld a,1\n if 0\n halt\n endif\n nop\n", true);
+        assertTrue(result.succeeded(), result.diagnostics().toString());
+        assertEquals(List.of(Emission.Kind.DATA, Emission.Kind.INSTRUCTION, Emission.Kind.INSTRUCTION),
+                result.emissions().stream().map(Emission::kind).toList());
     }
     @Test void cliDefaultsRetainMzfMetadataValidationAndTheSharedEncoder() {
         Path main=directory.resolve("main.asm");
