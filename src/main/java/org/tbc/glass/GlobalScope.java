@@ -105,9 +105,7 @@ public class GlobalScope extends Scope {
 		addBuiltInSymbol("dephase", new Instruction(new Dephase(), new Scope(this)));
 		addBuiltInSymbol("rel", new Instruction(new Rel(null), new Scope(this)));
 		addBuiltInSymbol("endrel", new Instruction(new Endm(), new Scope(this)));
-		addBuiltInSymbol("bank_a", new Instruction(new BankPhase(0xD000, 4096), new Scope(this)));
-		addBuiltInSymbol("bank_b", new Instruction(new BankPhase(0xE010, 4080), new Scope(this)));
-		addBuiltInSymbol("bank_c", new Instruction(new BankPhase(0xF000, 4096), new Scope(this)));
+		addBuiltInSymbol("memory_bank", new Instruction(new BankPhase(0xF000, 4096), new Scope(this)));
 		addBuiltInSymbol("end_bank", new Instruction(new Dephase(), new Scope(this)));
 		addBuiltInSymbol("mzf_title", new Instruction(new MzfTitle(), new Scope(this)));
 		addBuiltInSymbol("mzf_load", new Instruction(new MzfLoad(), new Scope(this)));

@@ -440,24 +440,23 @@ If the phased code exceeds the limit before `dephase`, assembly fails. It is
 also an error to start a new `phase` or bank block before ending the current
 one.
 
-#### `bank_a`, `bank_b`, and `bank_c`: use with the Sharp MZ700 ST-110 MMU board
+#### `memory_bank` and `end_bank`
 
-These are aliases for phased blocks starting at `$D000`, `$E010`, and `$F000`, respectively.
-`bank_a` and `bank_c` default to a maximum size of 4096 bytes, and `bank_b` defaults to 4080
-bytes. A numeric argument overrides the default size, and `size_off` disables the size limit.
-`end_bank` is an alias for `dephase`.
+`memory_bank` starts a phased block at `$F000` for the Sharp MZ-700 ST-110 MMU board.
+The default size limit is 4096 bytes. A numeric argument overrides the limit,
+and `size_off` disables it. Close the block with `end_bank` (an alias for `dephase`).
 
-        bank_a
+        memory_bank
     BankRoutine:
         ld hl,BankRoutine
         ret
         end_bank
 
-        bank_b 512
+        memory_bank 512
         ; this bank block must fit in 512 bytes
         end_bank
 
-        bank_c size_off
+        memory_bank size_off
         ; no explicit size limit
         end_bank
 

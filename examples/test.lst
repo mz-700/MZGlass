@@ -116,7 +116,7 @@
   91	1276					                
   92	1276					    
   93	1276					    
-  94	1276					    BANK_C
+  94	1276					    MEMORY_BANK
   95	F000					SET_MEM:
   96	F000	3E	FF			    LD A,$FF
   97	F002	32	00	C1		    LD  ($C100),A
@@ -124,13 +124,13 @@
   99	F006					    END_BANK
  100	1276					
  101	1276					    
- 102	1276					    BANK_B    
+ 102	1276					    PHASE $E010,4080
  103	E010					SET_MEM2:
  104	E010	21	10	E0		    LD  HL,SET_MEM2
  105	E013	3E	FF			    LD A,$FF
  106	E015	32	00	C1		    LD  ($C100),A
  107	E018	C9				    RET                    
- 108	E019					    END_BANK
+ 108	E019					    DEPHASE
  109	1276					    
  110	1276					    
  111	1276					BLOP:

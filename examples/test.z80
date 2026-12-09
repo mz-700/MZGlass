@@ -91,7 +91,7 @@ clsloop:
                 
     
     
-    BANK_C
+    MEMORY_BANK
 SET_MEM:
     LD A,$FF
     LD  ($C100),A
@@ -99,13 +99,13 @@ SET_MEM:
     END_BANK
 
     
-    BANK_B    
+    PHASE $E010,4080
 SET_MEM2:
     LD  HL,SET_MEM2
     LD A,$FF
     LD  ($C100),A
     RET                    
-    END_BANK
+    DEPHASE
     
     
 BLOP:

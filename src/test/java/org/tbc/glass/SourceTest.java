@@ -220,29 +220,28 @@ public class SourceTest extends TestBase {
 	}
 
 	@Test
-	public void testBankPhaseAliases() {
-		assertArrayEquals(b(
-				0x21, 0x00, 0xD0,
-				0x21, 0x10, 0xE0,
-				0x21, 0x00, 0xF0
-			), assemble(
-				" BANK_A",
-				" ld hl,$",
-				" END_BANK",
-				" BANK_B",
-				" ld hl,$",
-				" END_BANK",
-				" BANK_C",
-				" ld hl,$",
-				" END_BANK"
-			)
-		);
+	public void testMemoryBankAddressAndEndBank() {
+		assertArrayEquals(b(0x21, 0x00, 0xF0, 0x21, 0x00, 0x12), assemble(
+			" org $1200",
+			" MEMORY_BANK",
+			" ld hl,$",
+			" END_BANK",
+			" ld hl,$"
+		));
 	}
 
 	@Test
-	public void testBankPhaseSize() {
+	public void testRemovedBankDirectivesAreUnknown() {
+		for (String directive : List.of("bank_a", "bank_b", "bank_c", "BANK_A", "BANK_B", "BANK_C")) {
+			var exception = assertThrows(Scope.SymbolNotFoundException.class, () -> assemble(" " + directive));
+			assertEquals(directive, exception.getName());
+		}
+	}
+
+	@Test
+	public void testMemoryBankSize() {
 		assertArrayEquals(b(0x00, 0x00), assemble(
-			" BANK_A 2",
+			" MEMORY_BANK 2",
 			" nop",
 			" nop",
 			" END_BANK"
@@ -250,9 +249,9 @@ public class SourceTest extends TestBase {
 	}
 
 	@Test
-	public void testBankPhaseSizeExceeded() {
+	public void testMemoryBankSizeExceeded() {
 		assertAssemblyException(3, () -> assemble(
-			" BANK_A 2",
+			" MEMORY_BANK 2",
 			" nop",
 			" nop",
 			" nop",
@@ -261,28 +260,32 @@ public class SourceTest extends TestBase {
 	}
 
 	@Test
-	public void testBankPhaseSizeOff() {
-		assertArrayEquals(b(0x00, 0x00, 0x00), assemble(
-			" BANK_A SIZE_OFF",
-			" nop",
-			" nop",
-			" nop",
+	public void testMemoryBankSizeOff() {
+		assertEquals(4097, assemble(
+			" memory_bank size_off",
+			" ds 4097",
+			" end_bank"
+		).length);
+	}
+
+	@Test
+	public void testMemoryBankDefaultSize() {
+		assertEquals(4096, assemble(
+			" MEMORY_BANK",
+			" ds 4096",
+			" END_BANK"
+		).length);
+		assertAssemblyException(1, () -> assemble(
+			" MEMORY_BANK",
+			" ds 4097",
 			" END_BANK"
 		));
 	}
 
 	@Test
-	public void testBankBDefaultSizeFitsAddressSpace() {
-		assertArrayEquals(b(), assemble(
-			" BANK_B",
-			" END_BANK"
-		));
-	}
-
-	@Test
-	public void testBankBSizeExceedsAddressSpace() {
+	public void testMemoryBankSizeExceedsAddressSpace() {
 		assertAssemblyException(0, () -> assemble(
-			" BANK_B 8177",
+			" MEMORY_BANK 4097",
 			" END_BANK"
 		));
 	}
