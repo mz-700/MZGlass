@@ -37,7 +37,8 @@ Options:
 
   * `--all-errors` Report independent errors that can be checked after recovery.
     By default, the command line stops at the first error. Failed builds in
-    this mode exit with status 1 and leave output files untouched.
+    this mode exit with status 1 and leave output files untouched. An unmatched
+    ELSE or ENDIF is reported on its own line so checks can continue around it.
 
   * `--ignore-console-instructions` Replace the emulator Console instructions
     `_RO`, `_MO`, `_SO`, `_RI`, `_MI` and `_SI`

@@ -112,6 +112,59 @@ class LiveDiagnosticsTest {
         assertEquals(List.of(driverErrors.getFirst()), strictWithValidSyntax.diagnostics());
     }
 
+    @Test void checksOperandsAroundUnmatchedConditionalMarkersWithSymbolsRegistered() {
+        Path main = directory.resolve("main.asm"), driver = directory.resolve("driver.inc");
+        String text = """
+                 INCLUDE "driver.inc"
+                 CALL DOS376_MOUNT
+                 IFNDEF ROM
+                 ENDIF
+                 CALL FINISH
+                 PUSH A
+                FINISH: RET
+                """;
+        var request = new AssemblyRequest(main, List.of(), Map.of(main, text, driver, """
+                 ELSE
+                DOS376_MOUNT: RET
+                """));
+
+        for (var result : List.of(service.analyze(request, SourceProvider.fileSystem()),
+                service.assemble(request, SourceProvider.fileSystem(), Assembler.OutputType.BIN, 0,
+                        AssemblyService.ErrorMode.COLLECT_ALL))) {
+            assertFalse(result.succeeded());
+            assertEquals(0, result.objectCode().length);
+            var errors = result.diagnostics();
+            assertEquals(List.of("Unexpected ELSE.", "Unexpected ENDIF.", "Invalid arguments."),
+                    errors.stream().map(Diagnostic::message).toList());
+            assertEquals(driver, errors.getFirst().range().path());
+            assertEquals(main, errors.getFirst().related().getFirst().path());
+            assertEquals(text.indexOf(" ENDIF"), errors.get(1).range().from());
+            assertEquals(text.indexOf(" PUSH"), errors.getLast().range().from());
+        }
+
+        var strict = service.assemble(request);
+        assertEquals(List.of("Unexpected ELSE."), strict.diagnostics().stream().map(Diagnostic::message).toList());
+    }
+
+    @Test void aMissingEndifDoesNotCheckOperandsAgainstAnUnregisteredTree() {
+        Path main = directory.resolve("main.asm");
+        var request = new AssemblyRequest(main, List.of(), Map.of(main, """
+                TARGET: RET
+                 CALL TARGET
+                 IF 1
+                 NOP
+                """));
+
+        var strict = service.assemble(request);
+        assertEquals(1, strict.diagnostics().size());
+        assertTrue(strict.diagnostics().getFirst().message().startsWith("Unexpected end of file."));
+        var collected = service.assemble(request, SourceProvider.fileSystem(), Assembler.OutputType.BIN, 0,
+                AssemblyService.ErrorMode.COLLECT_ALL);
+        assertFalse(collected.succeeded());
+        assertEquals(0, collected.objectCode().length);
+        assertEquals(strict.diagnostics(), collected.diagnostics());
+    }
+
     @Test void cleanLiveAnalysisRetainsStrictAssemblyChecksAndBytes() {
         Path main = directory.resolve("main.asm");
         var valid = new AssemblyRequest(main, List.of(), Map.of(main, " LD A,B\nWAIT_CONNECT: DB \"WAITING\",$0D\n"));

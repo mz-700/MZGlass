@@ -180,10 +180,16 @@ public class Assembler {
 		var inputs = SourceProvider.overlay(request.sourceOverrides(), fallback);
 		var builder = SourceBuilder.forDiagnostics(request.includePaths(), inputs, warnings,
 				request.ignoreMzfDirectives(), reportOnce);
-		Source source = null;
-		boolean registeredCleanly = false;
+		Source source;
 		try {
 			source = builder.parse(request.sourcePath());
+		} catch (AssemblyException error) {
+			reportOnce.accept(error);
+			// A fatal parse error leaves no source tree to register before checking operands.
+			return null;
+		}
+		boolean registeredCleanly = false;
+		try {
 			source.register();
 			registeredCleanly = seen.isEmpty();
 			if (registeredCleanly) {

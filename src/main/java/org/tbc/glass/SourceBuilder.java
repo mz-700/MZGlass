@@ -169,7 +169,10 @@ public class SourceBuilder {
 					return source;
 			} catch (AssemblyException e) {
 				e.addContext(line.getSourceSpan());
-				throw e;
+				if (recovery == null || !ELSE_TERMINATORS.contains(line.getMnemonic()))
+					throw e;
+				// An unmatched conditional marker can be skipped without losing the surrounding source.
+				recovery.report().accept(e);
 			}
 		}
 	}
