@@ -37,8 +37,8 @@ Options:
 
   * `--all-errors` Report independent errors that can be checked after recovery.
     By default, the command line stops at the first error. Failed builds in
-    this mode exit with status 1 and leave output files untouched. An unmatched
-    ELSE or ENDIF is reported on its own line so checks can continue around it.
+    this mode exit with status 1 and leave output files untouched. See
+    [recovery behavior](#java-library-api) for the checks this mode performs.
 
   * `--ignore-console-instructions` Replace the emulator Console instructions
     `_RO`, `_MO`, `_SO`, `_RI`, `_MI` and `_SI`
@@ -124,16 +124,15 @@ The default remains BIN. Both paths share the command-line object encoder; MZF
 metadata and size errors become structured diagnostics. The service writes no
 files. The command-line assembler also retains symbol, listing and debug output.
 
-Editors can call `analyze(request, provider)` on each source snapshot. It recovers
-from syntax errors at the next physical line. After reporting a missing include,
-it continues with the rest of the source and its other includes. Symbol
-registration errors such as duplicate labels are reported as well, and checking
-continues. The live check validates independent built-in operand forms in the
-parsed code and skips operand checking
-inside unresolved conditional and macro blocks. When recovery was needed, it
-returns no object bytes and defers checks that require a complete assembly.
-Snapshots that need no recovery use the normal assembly passes and return raw
-BIN bytes on success.
+Editors can use `analyze(request, provider)` on each source snapshot. Use
+`assemble(..., ErrorMode.COLLECT_ALL)` for the same collecting build path as
+`--all-errors`. Recovery continues past malformed source lines, missing includes
+and unmatched `ELSE` or `ENDIF` markers. MZGlass reports symbol registration
+errors and checks independent built-in operand forms after registration. If a
+fatal parse error prevents registration, operand checks are skipped.
+Checks that depend on unresolved conditional or macro blocks are deferred.
+Failed snapshots return no object bytes. Clean snapshots use the normal
+assembly passes.
 
 Forward `ORG` gaps are included in BIN/MZF output and the MZF payload-size field.
 Existing API calls use zero fill. To select a different gap byte, use
@@ -446,6 +445,10 @@ one.
 `memory_bank` starts a phased block at `$F000` for the Sharp MZ-700 ST-110 MMU board.
 The default size limit is 4096 bytes. A numeric argument overrides the limit,
 and `size_off` disables it. Close the block with `end_bank` (an alias for `dephase`).
+
+In older source, replace `bank_c` with `memory_bank`. For `bank_a` and `bank_b`,
+use `phase $D000,4096` and `phase $E010,4080` respectively to retain their default
+addresses and size limits.
 
         memory_bank
     BankRoutine:
@@ -789,7 +792,9 @@ section. The end of the section is either marked with `endif`, or with
 `else` in which case an alternative will follow up to the `endif`. The
 argument is evaluated as an integer, and if the result is nonzero (true) the
 first section is assembled, and if the result is zero (false) the
-alternative is assembled if one is provided.
+alternative is assembled if one is provided. To migrate an `IFDEF` or `IFNDEF`
+build flag, define it explicitly with `EQU` as `0` or `1`, then use `IF FLAG` or
+`IF !FLAG`.
     
         PAD: MACRO ?address
              IF $ > ?address
