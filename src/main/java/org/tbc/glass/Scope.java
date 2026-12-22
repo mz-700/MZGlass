@@ -7,6 +7,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
+import java.util.function.Supplier;
 
 import org.tbc.glass.expressions.Context;
 import org.tbc.glass.expressions.ContextLiteral;
@@ -17,8 +18,11 @@ import org.tbc.glass.expressions.Type;
 
 public class Scope implements Context {
 
+	public enum SymbolKind { ADDRESS_LABEL, EQUATE, OTHER }
+
 	private final Scope parent;
 	private final Map<String, Expression> symbols = new HashMap<>();
+	private final Map<String, Supplier<SymbolKind>> symbolKinds = new HashMap<>();
 	private Expression address;
 
 	public Scope() {
@@ -75,9 +79,31 @@ public class Scope implements Context {
 		addSymbol(name, new ContextLiteral(context));
 	}
 
+	public void addAddressLabel(String name, Scope context) {
+		addAddressLabel(name, new ContextLiteral(context));
+	}
+
+	public void addAddressLabel(String name, Expression value) {
+		addTypedSymbol(name, value, () -> SymbolKind.ADDRESS_LABEL);
+	}
+
+	public void addEquate(String name, Expression value) {
+		addTypedSymbol(name, value, () -> SymbolKind.EQUATE);
+	}
+
+	public void addTypedSymbol(String name, Expression value, Supplier<SymbolKind> kind) {
+		addSymbol(name, value);
+		if (kind != null) symbolKinds.put(name, kind);
+	}
+
+	public SymbolKind localSymbolKind(String name) {
+		var kind = symbolKinds.get(name);
+		return kind == null ? SymbolKind.OTHER : kind.get();
+	}
+
 	public void addSymbols(Scope other) {
 		for (Entry<String, Expression> entry : other.symbols.entrySet()) {
-			addSymbol(entry.getKey(), entry.getValue());
+			addTypedSymbol(entry.getKey(), entry.getValue(), other.symbolKinds.get(entry.getKey()));
 		}
 	}
 
@@ -144,31 +170,43 @@ public class Scope implements Context {
 
 	public String serializeSymbols(String namePrefix, SingleLinkedList<Scope> breadcrumbs) {
 		StringBuilder builder = new StringBuilder();
-		visitIntegerSymbols(namePrefix, breadcrumbs, (name, value) ->
+		visitIntegerSymbols(namePrefix, breadcrumbs, false, (name, value) ->
 				builder.append(name).append(": equ ").append(value.getHexValue()).append("\n"));
 		return builder.toString();
 	}
 
 	/** Qualified names and resolved integer values, using the symbol-file scope rules. */
 	public Map<String, Integer> integerSymbols() {
+		return integerSymbols(false);
+	}
+
+	/** Qualified address labels resolved by this assembly, excluding EQU definitions. */
+	public Map<String, Integer> resolvedAddressLabels() {
+		return integerSymbols(true);
+	}
+
+	private Map<String, Integer> integerSymbols(boolean labelsOnly) {
 		Map<String, Integer> values = new HashMap<>();
-		visitIntegerSymbols("", new SingleLinkedList<>(this, null),
+		visitIntegerSymbols("", new SingleLinkedList<>(this, null), labelsOnly,
 				(name, expression) -> values.put(name, expression.getInteger()));
 		return Map.copyOf(values);
 	}
 
-	private void visitIntegerSymbols(String namePrefix, SingleLinkedList<Scope> breadcrumbs,
+	private void visitIntegerSymbols(String namePrefix, SingleLinkedList<Scope> breadcrumbs, boolean labelsOnly,
 			BiConsumer<String, Expression> visit) {
 		TreeMap<String, Expression> sortedMap = new TreeMap<>(symbols);
 		for (Map.Entry<String, Expression> entry : sortedMap.entrySet()) {
 			String name = namePrefix + entry.getKey();
 			Expression value = entry.getValue();
 			try {
-				if (value.is(Type.INTEGER)) visit.accept(name, value);
+				SymbolKind kind = labelsOnly ? localSymbolKind(entry.getKey()) : SymbolKind.OTHER;
+				if (kind == SymbolKind.EQUATE) continue;
+				if ((!labelsOnly || kind == SymbolKind.ADDRESS_LABEL) && value.is(Type.INTEGER))
+					visit.accept(name, value);
 				if (value.is(Type.CONTEXT)) {
 					Scope context = (Scope)value.getContext();
 					if (!breadcrumbs.contains(context)) {
-						context.visitIntegerSymbols(name + ".", new SingleLinkedList<>(context, breadcrumbs), visit);
+						context.visitIntegerSymbols(name + ".", new SingleLinkedList<>(context, breadcrumbs), labelsOnly, visit);
 					}
 				}
 			} catch (EvaluationException e) {

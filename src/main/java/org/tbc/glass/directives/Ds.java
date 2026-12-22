@@ -12,7 +12,7 @@ public class Ds extends Directive {
 		line.setInstruction(ds);
 		SectionContextLiteral sectionContextLiteral = new SectionContextLiteral(line.getScope(), ds);
 		for (String label : line.getLabels())
-			scope.addSymbol(label, sectionContextLiteral);
+			scope.addAddressLabel(label, sectionContextLiteral);
 	}
 
 }

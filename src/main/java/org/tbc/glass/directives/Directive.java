@@ -11,7 +11,7 @@ public abstract class Directive {
 
     public void register(Scope scope, Line line) {
 		for (String label : line.getLabels())
-			scope.addSymbol(label, line.getScope());
+			scope.addAddressLabel(label, line.getScope());
 	}
 
 }

@@ -12,7 +12,7 @@ public class Equ extends Directive {
                  .isEmpty() )
 			throw new AssemblyException("Equ without label.");
 		for (String label : line.getLabels())
-			scope.addSymbol(label, line.getArguments());
+			scope.addEquate(label, line.getArguments());
 	}
 
 }

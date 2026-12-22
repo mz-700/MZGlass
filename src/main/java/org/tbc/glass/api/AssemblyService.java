@@ -106,6 +106,7 @@ public final class AssemblyService {
     private static AssemblyResult result(Source source, Source.ObjectCode object, Assembler.OutputType outputType,
                                          List<Diagnostic> diagnostics, boolean symbols) {
         return new AssemblyResult(Assembler.encodeObject(source, object.bytes(), outputType), diagnostics, object.emissions(),
-                symbols ? source.getScope().integerSymbols() : Map.of());
+                symbols ? source.getScope().integerSymbols() : Map.of(),
+                symbols ? source.getScope().resolvedAddressLabels() : Map.of());
     }
 }

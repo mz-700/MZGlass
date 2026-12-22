@@ -105,8 +105,9 @@ another store.
 Use `AssemblyService.assembleWithSymbols` when the consumer also needs the
 resolved integer symbols from the assembly that produced the object bytes.
 `AssemblyResult.symbols()` maps qualified names to values using the same
-scope rules as the CLI symbol file. It is empty after a failed assembly
-and for calls that omit symbol capture.
+scope rules as the CLI symbol file. `AssemblyResult.addressLabels()` gives
+the resolved address labels, excluding `EQU` definitions. Both maps are
+empty after a failed assembly and for calls that omit symbol capture.
 
 Each service call creates a fresh assembly session. Include-once state is shared
 by nested includes within that session and is discarded between calls. Ordinary

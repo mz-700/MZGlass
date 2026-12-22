@@ -36,8 +36,7 @@ public class If extends Directive {
 
 		try {
 			Source selectedSource = line.getArguments().getInteger() != 0 ? thenSource : elseSource;
-			for (String symbol : selectedSource.getScope().getSymbols())
-				scope.addSymbol(symbol, selectedSource.getScope().getLocalSymbol(symbol));
+			scope.addSymbols(selectedSource.getScope());
 			return;
 		} catch (EvaluationException e) {
 			// If the condition can not be resolved yet, keep the symbols lazy.
@@ -48,10 +47,11 @@ public class If extends Directive {
 		symbols.addAll(elseSource.getScope().getSymbols());
 		for (String symbol : symbols)
 		{
-			scope.addSymbol(symbol, new IfElse(line.getArguments(),
+			scope.addTypedSymbol(symbol, new IfElse(line.getArguments(),
 				new Member(new ContextLiteral(thenSource.getScope()), new Identifier(symbol, null)),
 				new Member(new ContextLiteral(elseSource.getScope()), new Identifier(symbol, null))
-			));
+			), () -> (line.getArguments().getInteger() != 0 ? thenSource : elseSource)
+					.getScope().localSymbolKind(symbol));
 		}
 	}
 

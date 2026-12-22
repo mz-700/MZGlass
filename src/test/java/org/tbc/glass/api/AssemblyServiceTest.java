@@ -31,13 +31,14 @@ class AssemblyServiceTest {
     }
 
     @Test void symbolSnapshotsComeFromTheSuccessfulAssemblyInEitherErrorMode() {
-        var source = request(" org $1200\nentry: ld hl,.target\n.target: ret\nalias: equ externalAddress\nexternalAddress: equ $3456\n");
+        var source = request(" org $1200\nentry: ld hl,.target\n.target: ret\nalias: equ externalAddress\nexternalAddress: equ $3456\nentryAlias: equ entry\n");
         for (var mode : AssemblyService.ErrorMode.values()) {
             var result = service.assembleWithSymbols(source, SourceProvider.fileSystem(), Assembler.OutputType.BIN, 0, mode);
             assertTrue(result.succeeded(), result.diagnostics().toString());
             assertArrayEquals(new byte[] {0x21, 0x03, 0x12, (byte) 0xc9}, result.objectCode());
             assertEquals(0x1200, result.symbols().get("entry"));
             assertEquals(0x1203, result.symbols().get("entry.target"));
+            assertEquals(Map.of("entry", 0x1200, "entry.target", 0x1203), result.addressLabels());
             assertEquals(0x3456, result.symbols().get("alias"));
             assertThrows(UnsupportedOperationException.class, () -> result.symbols().clear());
 
@@ -47,6 +48,30 @@ class AssemblyServiceTest {
             assertTrue(failed.symbols().isEmpty());
         }
         assertTrue(service.assemble(source).symbols().isEmpty());
+        assertTrue(service.assemble(source).addressLabels().isEmpty());
+    }
+
+    @Test void addressLabelsFollowTheResolvedConditionalAndExcludeEquates() {
+        var source = request("""
+                 org $1200
+                 if choice
+                entry: nop
+                 else
+                entry: equ $1200
+                 endif
+                finish: ret
+                buffer: ds 2
+                alias: equ entry
+                here: equ $
+                choice: equ 1
+                """);
+        for (var mode : AssemblyService.ErrorMode.values()) {
+            var result = service.assembleWithSymbols(source, SourceProvider.fileSystem(), Assembler.OutputType.BIN, 0, mode);
+            assertTrue(result.succeeded(), result.diagnostics().toString());
+            assertEquals(Map.of("entry", 0x1200, "finish", 0x1201, "buffer", 0x1202), result.addressLabels());
+            assertEquals(0x1200, result.symbols().get("alias"));
+            assertEquals(0x1204, result.symbols().get("here"));
+        }
     }
 
     @Test void assemblesUnsavedEntryAndNestedIncludesWithoutWritingFiles() {
